@@ -501,7 +501,7 @@ func renderIndex() string {
 	currentProposals().Iterate("", "", func(key string, value any) bool {
 		p, ok := value.(Proposal)
 		if ok {
-			s += "- [" + sanitize.InlineText(p.Title) + "](/proposal/" + key + ") — " + statusLabel(p.Status) + "\n"
+			s += "- [" + sanitize.InlineText(p.Title) + "](" + proposalLink(key) + ") — " + statusLabel(p.Status) + "\n"
 		}
 		return false
 	})
@@ -536,6 +536,17 @@ func renderProposal(p Proposal) string {
 	}
 	s += ".\n"
 	return s
+}
+
+// proposalLink builds the gnoweb render-arg URL for a proposal, e.g.
+// "/r/g1…/timefork/v5:proposal/1". The realm's own package path is read
+// from the runtime context; the chain domain prefix is stripped.
+func proposalLink(key string) string {
+	p := unsafe.CurrentRealm().PkgPath()
+	if len(p) > 9 && p[:9] == "gno.land/" {
+		return "/" + p[9:] + ":proposal/" + key
+	}
+	return ":proposal/" + key
 }
 
 // helpLink builds the gnoweb "$help" URL for this realm (the interactive

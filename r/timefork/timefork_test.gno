@@ -648,7 +648,7 @@ func TestRenderIndexShowsLiveState(cur realm, t *testing.T) {
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
 	Propose(cross(cur), "First proposal", []Action{{Kind: ActionSetParam, Key: "fee", Value: "0.1"}})
 	out := Render("")
-	if !stringsContains(out, "Live treasury") || !stringsContains(out, "100000") || !stringsContains(out, "Signers") || !stringsContains(out, "First proposal") || !stringsContains(out, "$help") {
+	if !stringsContains(out, "Live treasury") || !stringsContains(out, "100000") || !stringsContains(out, "Signers") || !stringsContains(out, "First proposal") || !stringsContains(out, "$help") || !stringsContains(out, ":proposal/1") {
 		t.Errorf("index missing live state: %s", out)
 	}
 }

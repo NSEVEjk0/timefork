@@ -2,7 +2,7 @@
 
 **Event:** Gnome Tavern Hackathon (DoraHacks) · $20,000 GNOT pool · deadline December 18, 2026, 01:00 UTC
 **Entry:** TimeFork — copy-on-write state-diff preview engine for Gno.land
-**Live realm:** https://gnoweb.onyx.testnets.gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v5
+**Live realm:** https://gnoweb.onyx.testnets.gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v6
 **Repository:** https://github.com/NSEVEjk0/timefork
 
 ## What is new
@@ -22,9 +22,9 @@ Everything: the `statediff` library, the `timefork` realm, the adversarial test 
 Deployed versions on Onyx (chain `onyx-1`):
 
 - `gno.land/p/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/statediff/v3`
-- `gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v5`
+- `gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v6`
 
-v1 was intentionally attacked before release; nine issues were confirmed and fixed across v2–v5 (caller spoofing, instant-kill execution, tie handling, scoped action routing, unscoped treasury keys). The v5 end-to-end test covered Init → Propose → Preview (CoW diff, live untouched) → Vote → Execute → index update, plus reject paths and guard failures.
+v1 was intentionally attacked before release; nine issues were confirmed and fixed across v2–v6 (caller spoofing, instant-kill execution, tie handling, scoped action routing, unscoped treasury keys). The v6 end-to-end test covered Init → Propose → Preview (CoW diff, live untouched) → Vote → Execute → index update, plus reject paths and guard failures.
 
 ## Deploy (PA namespace)
 
