@@ -4,7 +4,7 @@
 
 TimeFork is a copy-on-write state-diff engine for Gno.land, shipped as a reusable package plus a live governance sandbox. A signer runs any sequence of treasury, parameter, or signer changes against a shadow fork, sees a GitHub-style red/green diff, and only then commits.
 
-- **Live realm (Onyx testnet):** https://gnoweb.onyx.testnets.gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v4
+- **Live realm (Onyx testnet):** https://gnoweb.onyx.testnets.gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v5
 - **Live package:** `gno.land/p/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/statediff/v3`
 - **Tests:** 43 passing (`gno test ./...`)
 - **Built for:** Gnome Tavern Hackathon (DoraHacks), December 2026
@@ -42,7 +42,7 @@ Safety guards: one-shot deployer-only `Init`, caller identity via `cur.Previous(
 
 ## Adversarial history
 
-v1 was attacked by an adversarial workflow before release; eight confirmed issues were found and fixed. v2 through v4 are the hardened deployments (v4 is live). Fixes include cross-realm caller spoofing, instant-kill execution, tie handling, and action routing to the correct tree.
+v1 was attacked by an adversarial workflow before release; eight confirmed issues were found and fixed. v2 through v5 are the hardened deployments (v5 is live). Fixes include cross-realm caller spoofing, instant-kill execution, tie handling, and action routing to the correct tree.
 
 ## Quick start
 

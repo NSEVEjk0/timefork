@@ -177,11 +177,17 @@ func applyActions(tO, pO, sO *statediff.OverlayTree, actions []Action) []ScopedD
 			if a.Key == "" {
 				panic("timefork: transfer key required")
 			}
+			if !hasPrefix(a.Key, "treasury/") {
+				panic("timefork: transfer key must be under treasury/")
+			}
 			if a.Value == "" || !isDigits(a.Value) {
 				panic("timefork: transfer amount must be a non-negative integer")
 			}
 			tO.Set(a.Key, a.Value)
 		case ActionSetParam:
+			if a.Key == "" {
+				panic("timefork: param key required")
+			}
 			pO.Set(a.Key, a.Value)
 		case ActionRotateSigner:
 			if a.Value == "1" {
@@ -245,8 +251,8 @@ func SeedTreasury(cur realm, key, amount string) {
 	if !currentSigners().Has(caller) {
 		panic("timefork: not a signer")
 	}
-	if key == "" {
-		panic("timefork: key required")
+	if !hasPrefix(key, "treasury/") {
+		panic("timefork: treasury key must be under treasury/")
 	}
 	if amount == "" || !isDigits(amount) {
 		panic("timefork: amount must be a non-negative integer")
@@ -301,6 +307,9 @@ func Propose(cur realm, title string, actions []Action) int {
 // through gnokey/gnoweb; this helper keeps the realm fully usable from
 // standard tooling.
 func ProposeTransfer(cur realm, title, key, value string) int {
+	if !hasPrefix(key, "treasury/") {
+		panic("timefork: transfer key must be under treasury/")
+	}
 	return Propose(cur, title, []Action{{Kind: ActionTransfer, Key: key, Value: value}})
 }
 
@@ -589,4 +598,8 @@ func isDigits(s string) bool {
 		}
 	}
 	return true
+}
+
+func hasPrefix(s, prefix string) bool {
+	return len(s) >= len(prefix) && s[:len(prefix)] == prefix
 }

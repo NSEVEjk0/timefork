@@ -653,6 +653,25 @@ func TestRenderIndexShowsLiveState(cur realm, t *testing.T) {
 	}
 }
 
+func TestTransferKeysAreScoped(cur realm, t *testing.T) {
+	resetState()
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	Init(cross(cur))
+
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	uassert.AbortsContains(t, cur, "treasury/", func() {
+		ProposeTransfer(cross(cur), "Junk key", "main", "1")
+	})
+
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	uassert.AbortsContains(t, cur, "treasury/", func() {
+		SeedTreasury(cross(cur), "main", "1")
+	})
+}
+
 func TestUnknownActionPanics(cur realm, t *testing.T) {
 	resetState()
 	testing.SetOriginCaller(aliceAddr)

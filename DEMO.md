@@ -2,7 +2,7 @@
 
 **Setup:** open the live realm and the repository side by side.
 
-https://gnoweb.onyx.testnets.gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v4
+https://gnoweb.onyx.testnets.gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v5
 
 ## 0:00–0:20 — The problem
 
@@ -12,7 +12,7 @@ https://gnoweb.onyx.testnets.gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w
 
 ## 0:20–0:50 — Propose a hostile action
 
-- Open `$help` and call `ProposeTransfer("Treasury drain attempt", "main", "5000")`.
+- Open `$help` and call `ProposeTransfer("Treasury drain attempt", "treasury/main", "99500")`.
 - Point out that the proposal alone changes nothing.
 - Call `PreviewProposal(1)`.
 - Open the proposal page: the red/green diff shows `treasury/main 100000 → 95000`, scoped to the treasury tree. Live balances are unchanged.
