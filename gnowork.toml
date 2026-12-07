@@ -1,0 +1,18 @@
+# TimeFork — Gnome Tavern Hackathon (Gno.land)
+#
+# Local source paths:
+#   package: gno.land/p/nsevejk0/statediff
+#   realm:   gno.land/r/nsevejk0/timefork
+#
+# Live Onyx deployment (PA namespace; deploy rewrites the imports):
+#   package: gno.land/p/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/statediff/v3
+#   realm:   gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v4
+#
+# gnoweb: https://gnoweb.onyx.testnets.gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v4
+
+[gnokey]
+key = "timefork-deploy"
+
+[deploy]
+chainid = "onyx-1"
+remote = "https://rpc.onyx.testnets.gno.land:443"
