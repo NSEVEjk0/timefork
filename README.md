@@ -6,7 +6,7 @@ TimeFork is a copy-on-write state-diff engine for Gno.land, shipped as a reusabl
 
 - **Live realm (Onyx testnet):** https://gnoweb.onyx.testnets.gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v5
 - **Live package:** `gno.land/p/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/statediff/v3`
-- **Tests:** 43 passing (`gno test ./...`)
+- **Tests:** 44 passing (`gno test ./...`)
 - **Built for:** Gnome Tavern Hackathon (DoraHacks), December 2026
 
 ## The problem
@@ -38,16 +38,16 @@ A governance sandbox with treasury keys, parameters, and signers:
 - `Execute` — requires a preview in the current state version, quorum, and the open status; bumps state so stale previews cannot be reused
 - `Render` — index and per-proposal diff pages, sanitized markdown
 
-Safety guards: one-shot deployer-only `Init`, caller identity via `cur.Previous().IsUserCall()` (a `tx.origin`-style phishing fix), last-signer guard on rotation, proposal cap, digits-only treasury seeding, and stale-preview protection.
+Safety guards: one-shot deployer-only `Init`, caller identity via `cur.Previous().IsUserCall()` (a `tx.origin`-style phishing fix), last-signer guard on rotation, proposal cap, digits-only treasury seeding, scoped `treasury/` keys, and stale-preview protection.
 
 ## Adversarial history
 
-v1 was attacked by an adversarial workflow before release; eight confirmed issues were found and fixed. v2 through v5 are the hardened deployments (v5 is live). Fixes include cross-realm caller spoofing, instant-kill execution, tie handling, and action routing to the correct tree.
+v1 was attacked by an adversarial workflow before release; eight issues were found and fixed. A ninth — unscoped treasury keys — was caught during final review and fixed in v5, the current live deployment. Fixes include cross-realm caller spoofing, instant-kill execution, tie handling, and action routing to the correct tree.
 
 ## Quick start
 
 ```sh
-# 43 tests across both packages
+# 44 tests across both packages
 gno test ./...
 
 # local node with the realm and package loaded

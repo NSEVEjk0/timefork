@@ -24,7 +24,7 @@ Deployed versions on Onyx (chain `onyx-1`):
 - `gno.land/p/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/statediff/v3`
 - `gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v5`
 
-v1 was intentionally attacked before release; nine issues were confirmed and fixed across v2–v5 (the last adds scoped treasury-key validation) (caller spoofing, instant-kill execution, tie handling, scoped action routing). The v5 end-to-end test covered Init → Propose → Preview (CoW diff, live untouched) → Vote → Execute → index update, plus reject paths and guard failures.
+v1 was intentionally attacked before release; nine issues were confirmed and fixed across v2–v5 (caller spoofing, instant-kill execution, tie handling, scoped action routing, unscoped treasury keys). The v5 end-to-end test covered Init → Propose → Preview (CoW diff, live untouched) → Vote → Execute → index update, plus reject paths and guard failures.
 
 ## Deploy (PA namespace)
 
