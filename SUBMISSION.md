@@ -2,7 +2,9 @@
 
 **Event:** Gnome Tavern Hackathon (DoraHacks) · $20,000 GNOT pool · deadline December 18, 2026, 01:00 UTC
 **Entry:** TimeFork — copy-on-write state-diff preview engine for Gno.land
+**Landing page:** https://timefork-site.vercel.app
 **Live realm:** https://gnoweb.onyx.testnets.gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v6
+**Previewed proposals:** `/v6:proposal/1` (treasury drain), `/v6:proposal/2` (fee), `/v6:proposal/3` (dev grant)
 **Repository:** https://github.com/NSEVEjk0/timefork
 **Demo film:** https://shotstack-studio.vercel.app/final/TimeFork-Demo.mp4 (1:41)
 
