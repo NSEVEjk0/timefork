@@ -7,6 +7,7 @@ TimeFork is a copy-on-write state-diff engine for Gno.land, shipped as a reusabl
 - **Live realm (Onyx testnet):** https://gnoweb.onyx.testnets.gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v6
 - **Live package:** `gno.land/p/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/statediff/v3`
 - **Tests:** 44 passing (`gno test ./...`)
+- **Demo film (1:41):** https://shotstack-studio.vercel.app/final/TimeFork-Demo.mp4
 - **Built for:** Gnome Tavern Hackathon (DoraHacks), December 2026
 
 ## The problem

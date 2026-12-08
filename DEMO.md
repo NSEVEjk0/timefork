@@ -4,6 +4,8 @@
 
 https://gnoweb.onyx.testnets.gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v6
 
+Rendered film: https://shotstack-studio.vercel.app/final/TimeFork-Demo.mp4
+
 ## 0:00–0:20 — The problem
 
 - Gno governance executes directly against live state.
