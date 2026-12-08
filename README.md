@@ -9,7 +9,6 @@ TimeFork is a copy-on-write state-diff engine for Gno.land, shipped as a reusabl
 - **Live package:** `gno.land/p/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/statediff/v3`
 - **Tests:** 44 passing (`gno test ./...`)
 - **Demo film (1:41):** https://shotstack-studio.vercel.app/final/TimeFork-Demo.mp4
-- **Built for:** Gnome Tavern Hackathon (DoraHacks), December 2026
 
 ## The problem
 
@@ -58,9 +57,9 @@ gnodev local p/statediff r/timefork
 
 ## Deployment
 
-The live deployment lives under the deploy key's personal namespace (`g1gjt…sn5w`); Gno's top-level namespaces are GovDAO-gated. The repository source imports `gno.land/p/nsevejk0/statediff` for local development; at deploy time the import and gnomod path are rewritten to the PA namespace (`statediff/v3`). Public packages and realms are immutable on Gno, so each fixed version is deployed under a new `vN` path (v1…v4).
+The live deployment lives under the deploy key's personal namespace (`g1gjt…sn5w`); Gno's top-level namespaces are GovDAO-gated. The repository source imports `gno.land/p/nsevejk0/statediff` for local development; at deploy time the import and gnomod path are rewritten to the PA namespace (`statediff/v3`). Public packages and realms are immutable on Gno, so each fixed version is deployed under a new `vN` path (v1…v6).
 
-See [`SUBMISSION.md`](SUBMISSION.md) for the deploy commands and [`DEMO.md`](DEMO.md) for the two-minute walkthrough.
+See [`DEMO.md`](DEMO.md) for a two-minute walkthrough.
 
 ## Repository layout
 
