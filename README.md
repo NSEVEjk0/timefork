@@ -41,10 +41,6 @@ A governance sandbox with treasury keys, parameters, and signers:
 
 Safety guards: one-shot deployer-only `Init`, caller identity via `cur.Previous().IsUserCall()` (a `tx.origin`-style phishing fix), last-signer guard on rotation, proposal cap, digits-only treasury seeding, scoped `treasury/` keys, and stale-preview protection.
 
-## Adversarial history
-
-v1 was attacked by an adversarial workflow before release; eight issues were found and fixed. A ninth — unscoped treasury keys — was caught during final review and fixed in v5, the current live deployment. Fixes include cross-realm caller spoofing, instant-kill execution, tie handling, and action routing to the correct tree.
-
 ## Quick start
 
 ```sh
