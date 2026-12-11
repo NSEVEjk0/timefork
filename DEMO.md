@@ -1,37 +1,65 @@
-# TimeFork — two-minute demo script
+# TimeFork — on-chain walkthrough (v7, Onyx)
 
-**Setup:** open the live realm and the repository side by side.
+**Realm:** https://gnoweb.onyx.testnets.gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v7
 
-https://gnoweb.onyx.testnets.gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v6
+The sandbox is a real realm with three independent signer keys. Every state
+change below is an on-chain transaction; the proposal pages show the digest,
+eligible signers, quorum, votes and the final diff.
 
-Rendered film: https://shotstack-studio.vercel.app/final/TimeFork-Demo.mp4
+## What the demo proves
 
-## 0:00–0:20 — The problem
+1. **Two independent wallets approve and execute a payout.** Their keys are
+   separate accounts; each vote names the preview digest.
+2. **Quorum is a majority, not every signer.** The three-signer realm executes a
+   proposal with two votes.
+3. **The policy has a visible consequence.** The realm lowers its spending limit
+   to 1,000, a compliant 500 payout executes, and a 5,000 payout is refused.
+4. **A changed preview kills the old approval.** Re-previewing after a state
+   change produces a new digest and clears the earlier vote; the proposal can
+   only execute after fresh approval.
 
-- Gno governance executes directly against live state.
-- A treasury drain and a harmless parameter change look identical when you sign.
-- Show the live index: treasury main/dev, signers, proposals.
+## The flow
 
-## 0:20–0:50 — Propose a hostile action
+| Step | Proposal | What to look at |
+| --- | --- | --- |
+| Add signer B | [1](https://gnoweb.onyx.testnets.gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v7:proposal/1) | Rotation diff under `signers/` |
+| Add signer C | [2](https://gnoweb.onyx.testnets.gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v7:proposal/2) | Two votes, quorum 2 of 2 |
+| Lower the limit | [3](https://gnoweb.onyx.testnets.gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v7:proposal/3) | `params/spend_limit 50000 → 1000`; two of three signers execute |
+| Payout 500 | [4](https://gnoweb.onyx.testnets.gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v7:proposal/4) | `treasury/main 100000 → 99500`, `treasury/vendor 0 → 500`; two separate keys approved |
+| Payout 5000 | [5](https://gnoweb.onyx.testnets.gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v7:proposal/5) | **REFUSED — amount exceeds the spending limit**; execution ended rejected |
+| Re-preview | [6](https://gnoweb.onyx.testnets.gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v7:proposal/6) | A second preview changed the digest, reset the vote count, and required fresh approval |
 
-- Open `$help` and call `ProposeTransfer("Treasury drain attempt", "treasury/main", "99500")`.
-- Point out that the proposal alone changes nothing.
-- Call `PreviewProposal(1)`.
-- Open the proposal page: the red/green diff shows `treasury/main 100000 → 99500`, scoped to the treasury tree. Live balances are unchanged.
+Every write above is a linked on-chain transaction in the README's
+**Live proof** table. Final state: `treasury/main 89800`,
+`treasury/vendor 700`, `params/spend_limit 1000`, three signers.
 
-## 0:50–1:20 — Vote and execute
+## Reproduce it
 
-- As a signer, `Vote(1, true)`; quorum is a majority of current signers.
-- `Execute(1)`; the index now shows 99500. The preview is what the signer approved.
-- Show the guard paths: executing without a preview fails; a second vote fails; a stale preview cannot be reused after state changes.
+```sh
+# Read the index and a proposal page straight from chain
+gnokey query vm/qrender \
+  -data 'gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v7:proposal/6' \
+  -remote https://rpc.onyx.testnets.gno.land:443
 
-## 1:20–1:50 — The library
+# The digest a voter must name
+gnokey query vm/qeval \
+  -data 'gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v7.PreviewDigest(6)' \
+  -remote https://rpc.onyx.testnets.gno.land:443
 
-- Show `p/statediff`: an overlay in one line, `ComputeDiff`, then `Commit`.
-- Run `gno test ./...` in the repo: 44 tests across the library and realm.
-- Explain the adversarial history: v1 was attacked, eight issues fixed, v4 live.
+# Local suite: 51 tests
+cd timefork && gno test ./...
+```
 
-## 1:50–2:00 — Close
+Voting signature:
 
-- TimeFork gives Gno the missing primitive: see the exact state change before you vote.
-- Live realm and public repo on screen; MIT licensed.
+```go
+PreviewProposal(cur, 6)                     // snapshots signers, quorum, deadline, digest
+digest := PreviewDigest(6)                  // canonical, length-prefixed diff digest
+Vote(cur, 6, digest, true)                  // a vote names the exact preview
+Execute(cur, 6)                             // quorum + unchanged signers + unchanged diff
+```
+
+A proposal that has not been previewed cannot be voted on. A changed diff clears
+all votes. An under-quorum proposal becomes rejectable after its deadline, so an
+offline signer cannot hold it open forever. A transfer above
+`params/spend_limit` is recorded as `REFUSED` and cannot execute.

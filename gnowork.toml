@@ -6,9 +6,9 @@
 #
 # Live Onyx deployment (PA namespace; deploy rewrites the imports):
 #   package: gno.land/p/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/statediff/v3
-#   realm:   gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v6
+#   realm:   gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v7
 #
-# gnoweb: https://gnoweb.onyx.testnets.gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v6
+# gnoweb: https://gnoweb.onyx.testnets.gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v7
 
 [gnokey]
 key = "timefork-deploy"

@@ -11,6 +11,7 @@ import (
 var (
 	aliceAddr = address("g1a8h2k2p3m5v7w9x1y3z5b7c9d1e3f5g7h9j")
 	bobAddr   = address("g1b8h2k2p3m5v7w9x1y3z5b7c9d1e3f5g7h9k")
+	carolAddr = address("g1c8h2k2p3m5v7w9x1y3z5b7c9d1e3f5g7h9m")
 )
 
 // NOTE: testing.SetRealm patches the frame it is invoked from. It must
@@ -107,15 +108,18 @@ func TestPreviewShowsDiff(cur realm, t *testing.T) {
 	id := 0
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
-	id = Propose(cross(cur), "Transfer 500", []Action{{Kind: ActionTransfer, Key: "treasury/main", Value: "99500"}})
+	id = Propose(cross(cur), "Transfer 500", []Action{{Kind: ActionTransfer, Key: "treasury/dev", Value: "500"}})
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
 	PreviewProposal(cross(cur), id)
 	p, _ := currentProposals().Get("1").(Proposal)
-	if len(p.Diff) != 1 {
-		t.Fatalf("expected 1 diff entry, got %d", len(p.Diff))
+	if len(p.Diff) != 2 {
+		t.Fatalf("expected 2 diff entries (main and destination), got %d", len(p.Diff))
 	}
 	e := p.Diff[0]
+	if e.Entry.Key != "treasury/main" {
+		e = p.Diff[1]
+	}
 	if e.Scope != ScopeTreasury || e.Entry.Key != "treasury/main" || e.Entry.Kind != statediff.DiffModified || e.Entry.OldValue != "100000" || e.Entry.NewValue != "99500" {
 		t.Errorf("diff wrong: %+v", e)
 	}
@@ -132,13 +136,14 @@ func TestExecuteCommits(cur realm, t *testing.T) {
 	id := 0
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
-	id = Propose(cross(cur), "Transfer", []Action{{Kind: ActionTransfer, Key: "treasury/main", Value: "99500"}})
+	id = Propose(cross(cur), "Transfer", []Action{{Kind: ActionTransfer, Key: "treasury/dev", Value: "500"}})
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
 	PreviewProposal(cross(cur), id)
+	d := PreviewDigest(id)
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
-	Vote(cross(cur), id, true)
+	Vote(cross(cur), id, d, true)
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
 	Execute(cross(cur), id)
@@ -160,16 +165,17 @@ func TestExecuteRejectsWhenTied(cur realm, t *testing.T) {
 	id := 0
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
-	id = Propose(cross(cur), "T", []Action{{Kind: ActionTransfer, Key: "treasury/main", Value: "0"}})
+	id = Propose(cross(cur), "T", []Action{{Kind: ActionTransfer, Key: "treasury/dev", Value: "0"}})
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
 	PreviewProposal(cross(cur), id)
+	d := PreviewDigest(id)
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
-	Vote(cross(cur), id, true)
+	Vote(cross(cur), id, d, true)
 	testing.SetOriginCaller(bobAddr)
 	testing.SetRealm(testing.NewUserRealm(bobAddr))
-	Vote(cross(cur), id, false)
+	Vote(cross(cur), id, d, false)
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
 	Execute(cross(cur), id)
@@ -187,10 +193,14 @@ func TestOneVotePerAddress(cur realm, t *testing.T) {
 	id := 0
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
-	id = Propose(cross(cur), "T", []Action{{Kind: ActionTransfer, Key: "treasury/main", Value: "1"}})
+	id = Propose(cross(cur), "T", []Action{{Kind: ActionTransfer, Key: "treasury/dev", Value: "1"}})
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
-	Vote(cross(cur), id, true)
+	PreviewProposal(cross(cur), id)
+	d := PreviewDigest(id)
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	Vote(cross(cur), id, d, true)
 	p, _ := currentProposals().Get("1").(Proposal)
 	if p.Yes != 1 {
 		t.Errorf("expected 1 yes vote, got %d", p.Yes)
@@ -201,7 +211,7 @@ func TestOneVotePerAddress(cur realm, t *testing.T) {
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
 	uassert.AbortsContains(t, cur, "already voted", func() {
-		Vote(cross(cur), id, true)
+		Vote(cross(cur), id, d, true)
 	})
 }
 
@@ -213,11 +223,15 @@ func TestNonSignerCannotVote(cur realm, t *testing.T) {
 	id := 0
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
-	id = ProposeTransfer(cross(cur), "T", "treasury/main", "1")
+	id = ProposeTransfer(cross(cur), "T", "treasury/dev", "1")
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	PreviewProposal(cross(cur), id)
+	d := PreviewDigest(id)
 	testing.SetOriginCaller(bobAddr)
 	testing.SetRealm(testing.NewUserRealm(bobAddr))
 	uassert.AbortsContains(t, cur, "only signers may vote", func() {
-		Vote(cross(cur), id, true)
+		Vote(cross(cur), id, d, true)
 	})
 	p, _ := currentProposals().Get("1").(Proposal)
 	if p.Yes != 0 || p.No != 0 {
@@ -233,13 +247,14 @@ func TestNonSignerCannotExecute(cur realm, t *testing.T) {
 	id := 0
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
-	id = ProposeTransfer(cross(cur), "T", "treasury/main", "1")
+	id = ProposeTransfer(cross(cur), "T", "treasury/dev", "1")
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
 	PreviewProposal(cross(cur), id)
+	d := PreviewDigest(id)
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
-	Vote(cross(cur), id, true)
+	Vote(cross(cur), id, d, true)
 	testing.SetOriginCaller(bobAddr)
 	testing.SetRealm(testing.NewUserRealm(bobAddr))
 	uassert.AbortsContains(t, cur, "only signers may execute", func() {
@@ -259,13 +274,13 @@ func TestInstantKillPrevented(cur realm, t *testing.T) {
 	id := 0
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
-	id = ProposeTransfer(cross(cur), "T", "treasury/main", "1")
+	id = ProposeTransfer(cross(cur), "T", "treasury/dev", "1")
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
 	PreviewProposal(cross(cur), id)
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
-	uassert.AbortsContains(t, cur, "all signers must vote", func() {
+	uassert.AbortsContains(t, cur, "quorum not reached", func() {
 		Execute(cross(cur), id)
 	})
 	p, _ := currentProposals().Get("1").(Proposal)
@@ -283,21 +298,22 @@ func TestAllSignersMustVote(cur realm, t *testing.T) {
 	id := 0
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
-	id = ProposeTransfer(cross(cur), "T", "treasury/main", "1")
+	id = ProposeTransfer(cross(cur), "T", "treasury/dev", "1")
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
 	PreviewProposal(cross(cur), id)
+	d := PreviewDigest(id)
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
-	Vote(cross(cur), id, true)
+	Vote(cross(cur), id, d, true)
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
-	uassert.AbortsContains(t, cur, "all signers must vote", func() {
+	uassert.AbortsContains(t, cur, "quorum not reached", func() {
 		Execute(cross(cur), id)
 	})
 	testing.SetOriginCaller(bobAddr)
 	testing.SetRealm(testing.NewUserRealm(bobAddr))
-	Vote(cross(cur), id, true)
+	Vote(cross(cur), id, d, true)
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
 	Execute(cross(cur), id)
@@ -315,25 +331,30 @@ func TestStalePreviewProtection(cur realm, t *testing.T) {
 	id := 0
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
-	id = Propose(cross(cur), "T", []Action{{Kind: ActionTransfer, Key: "treasury/main", Value: "99000"}})
+	id = Propose(cross(cur), "T", []Action{{Kind: ActionTransfer, Key: "treasury/dev", Value: "500"}})
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
 	PreviewProposal(cross(cur), id)
+	d := PreviewDigest(id)
 	currentTreasury().Set("treasury/main", "50000") // state changes after preview
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
-	Vote(cross(cur), id, true)
+	Vote(cross(cur), id, d, true)
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
 	uassert.AbortsContains(t, cur, "state changed since preview", func() {
 		Execute(cross(cur), id)
 	})
 	p, _ := currentProposals().Get("1").(Proposal)
-	if len(p.Diff) != 1 {
-		t.Fatalf("expected 1 diff entry, got %d", len(p.Diff))
+	if len(p.Diff) != 2 {
+		t.Fatalf("expected 2 diff entries, got %d", len(p.Diff))
 	}
-	if p.Diff[0].Entry.NewValue != "99000" {
-		t.Errorf("preview diff wrong: %+v", p.Diff[0])
+	mainEntry := p.Diff[0]
+	if mainEntry.Entry.Key != "treasury/main" {
+		mainEntry = p.Diff[1]
+	}
+	if mainEntry.Entry.NewValue != "99500" {
+		t.Errorf("preview diff wrong: %+v", mainEntry)
 	}
 	if v, _ := currentTreasury().Get("treasury/main").(string); v != "50000" {
 		t.Errorf("treasury should be 50000 after external change, got %q", v)
@@ -355,13 +376,14 @@ func TestSetParamRoutesToParams(cur realm, t *testing.T) {
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
 	PreviewProposal(cross(cur), id)
+	d := PreviewDigest(id)
 	p, _ := currentProposals().Get("1").(Proposal)
 	if len(p.Diff) != 1 || p.Diff[0].Scope != ScopeParams || p.Diff[0].Entry.Key != "fee" {
 		t.Fatalf("diff should target params tree: %+v", p.Diff)
 	}
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
-	Vote(cross(cur), id, true)
+	Vote(cross(cur), id, d, true)
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
 	Execute(cross(cur), id)
@@ -385,9 +407,10 @@ func TestRotateSignerAddsSigner(cur realm, t *testing.T) {
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
 	PreviewProposal(cross(cur), id)
+	d := PreviewDigest(id)
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
-	Vote(cross(cur), id, true)
+	Vote(cross(cur), id, d, true)
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
 	Execute(cross(cur), id)
@@ -494,10 +517,7 @@ func TestUnpreviewedExecuteAborts(cur realm, t *testing.T) {
 	id := 0
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
-	id = ProposeTransfer(cross(cur), "T", "treasury/main", "1")
-	testing.SetOriginCaller(aliceAddr)
-	testing.SetRealm(testing.NewUserRealm(aliceAddr))
-	Vote(cross(cur), id, true)
+	id = ProposeTransfer(cross(cur), "T", "treasury/dev", "1")
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
 	uassert.AbortsContains(t, cur, "must be previewed", func() {
@@ -517,13 +537,14 @@ func TestDeleteProposal(cur realm, t *testing.T) {
 	id := 0
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
-	id = ProposeTransfer(cross(cur), "T", "treasury/main", "1")
+	id = ProposeTransfer(cross(cur), "T", "treasury/dev", "1")
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
 	PreviewProposal(cross(cur), id)
+	d := PreviewDigest(id)
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
-	Vote(cross(cur), id, true)
+	Vote(cross(cur), id, d, true)
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
 	Execute(cross(cur), id)
@@ -531,7 +552,7 @@ func TestDeleteProposal(cur realm, t *testing.T) {
 	// open proposals cannot be deleted
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
-	id2 := ProposeTransfer(cross(cur), "Open", "treasury/main", "1")
+	id2 := ProposeTransfer(cross(cur), "Open", "treasury/dev", "1")
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
 	uassert.AbortsContains(t, cur, "open proposals cannot be deleted", func() {
@@ -554,7 +575,7 @@ func TestDeleteProposal(cur realm, t *testing.T) {
 	}
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
-	id3 := ProposeTransfer(cross(cur), "After delete", "treasury/main", "1")
+	id3 := ProposeTransfer(cross(cur), "After delete", "treasury/dev", "1")
 	if id3 != 3 {
 		t.Errorf("expected id 3 after delete, got %d", id3)
 	}
@@ -572,7 +593,7 @@ func TestProposeLengthLimits(cur realm, t *testing.T) {
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
 	uassert.AbortsContains(t, cur, "title too long", func() {
-		ProposeTransfer(cross(cur), long, "treasury/main", "1")
+		ProposeTransfer(cross(cur), long, "treasury/dev", "1")
 	})
 	actions := []Action{}
 	for i := 0; i < 21; i++ {
@@ -594,12 +615,12 @@ func TestProposalCap(cur realm, t *testing.T) {
 	for i := 0; i < 3; i++ {
 		testing.SetOriginCaller(aliceAddr)
 		testing.SetRealm(testing.NewUserRealm(aliceAddr))
-		ProposeTransfer(cross(cur), "P", "treasury/main", "1")
+		ProposeTransfer(cross(cur), "P", "treasury/dev", "1")
 	}
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
 	uassert.AbortsContains(t, cur, "proposal limit reached", func() {
-		ProposeTransfer(cross(cur), "Too many", "treasury/main", "1")
+		ProposeTransfer(cross(cur), "Too many", "treasury/dev", "1")
 	})
 }
 
@@ -629,7 +650,7 @@ func TestRenderContainsDiff(cur realm, t *testing.T) {
 	id := 0
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
-	id = Propose(cross(cur), "Transfer 500", []Action{{Kind: ActionTransfer, Key: "treasury/main", Value: "99500"}})
+	id = Propose(cross(cur), "Transfer 500", []Action{{Kind: ActionTransfer, Key: "treasury/dev", Value: "500"}})
 	testing.SetOriginCaller(aliceAddr)
 	testing.SetRealm(testing.NewUserRealm(aliceAddr))
 	PreviewProposal(cross(cur), id)
@@ -689,6 +710,236 @@ func TestUnknownActionPanics(cur realm, t *testing.T) {
 	uassert.AbortsContains(t, cur, "unknown action kind", func() {
 		PreviewProposal(cross(cur), 1)
 	})
+}
+
+func TestVoteMustNamePreviewDigest(cur realm, t *testing.T) {
+	resetState()
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	Init(cross(cur))
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	id := ProposeTransfer(cross(cur), "T", "treasury/dev", "1")
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	PreviewProposal(cross(cur), id)
+	d := PreviewDigest(id)
+	if d == "" {
+		t.Fatal("preview digest must not be empty")
+	}
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	uassert.AbortsContains(t, cur, "does not match the current preview digest", func() {
+		Vote(cross(cur), id, "not-the-digest", true)
+	})
+	p, _ := currentProposals().Get("1").(Proposal)
+	if p.Yes != 0 {
+		t.Errorf("mismatched vote must not count, got %d", p.Yes)
+	}
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	Vote(cross(cur), id, d, true)
+	p, _ = currentProposals().Get("1").(Proposal)
+	if p.Yes != 1 || p.VoterProof == nil || !p.VoterProof.Has(aliceAddr.String()) {
+		t.Errorf("correct digest vote should count: %+v", p)
+	}
+}
+
+func TestRepreviewOfChangedDiffClearsVotes(cur realm, t *testing.T) {
+	resetState()
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	Init(cross(cur))
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	id := ProposeTransfer(cross(cur), "T", "treasury/dev", "500")
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	PreviewProposal(cross(cur), id)
+	first := PreviewDigest(id)
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	Vote(cross(cur), id, first, true)
+
+	// The treasury changes after the vote; the same action now produces a
+	// different diff, so the preview no longer shows what was approved.
+	currentTreasury().Set("treasury/main", "60000")
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	PreviewProposal(cross(cur), id)
+	second := PreviewDigest(id)
+	if first == second {
+		t.Fatal("changed diff must produce a different digest")
+	}
+	p, _ := currentProposals().Get("1").(Proposal)
+	if p.Yes != 0 || p.No != 0 || (p.Voters != nil && p.Voters.Has(aliceAddr.String())) {
+		t.Errorf("votes must be cleared when the preview changes: %+v", p)
+	}
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	uassert.AbortsContains(t, cur, "does not match the current preview digest", func() {
+		Vote(cross(cur), id, first, true)
+	})
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	Vote(cross(cur), id, second, true)
+}
+
+func TestQuorumWithoutAllVotes(cur realm, t *testing.T) {
+	resetState()
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	Init(cross(cur))
+	currentSigners().Set(bobAddr.String(), "1")
+	currentSigners().Set(carolAddr.String(), "1")
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	id := ProposeTransfer(cross(cur), "T", "treasury/dev", "500")
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	PreviewProposal(cross(cur), id)
+	d := PreviewDigest(id)
+	p, _ := currentProposals().Get("1").(Proposal)
+	if p.Quorum != 2 {
+		t.Fatalf("quorum should be 2 of 3, got %d", p.Quorum)
+	}
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	Vote(cross(cur), id, d, true)
+	testing.SetOriginCaller(bobAddr)
+	testing.SetRealm(testing.NewUserRealm(bobAddr))
+	Vote(cross(cur), id, d, true)
+	// Carol has not voted; quorum is already met, so execution proceeds.
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	Execute(cross(cur), id)
+	p, _ = currentProposals().Get("1").(Proposal)
+	if p.Status != StatusExecuted {
+		t.Errorf("quorum should execute without every signer, got %v", p.Status)
+	}
+}
+
+func TestDeadlineExpiresUnderQuorum(cur realm, t *testing.T) {
+	resetState()
+	voteWindowSecs = 1
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	Init(cross(cur))
+	currentSigners().Set(bobAddr.String(), "1")
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	id := ProposeTransfer(cross(cur), "T", "treasury/dev", "500")
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	PreviewProposal(cross(cur), id)
+	d := PreviewDigest(id)
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	Vote(cross(cur), id, d, true) // 1 of required 2
+	testing.SkipHeights(1)        // chain time advances past the deadline
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	Execute(cross(cur), id)
+	p, _ := currentProposals().Get("1").(Proposal)
+	if p.Status != StatusRejected {
+		t.Errorf("under-quorum proposal should be rejected after the deadline, got %v", p.Status)
+	}
+}
+
+func TestSignerChangeInvalidatesPreview(cur realm, t *testing.T) {
+	resetState()
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	Init(cross(cur))
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	id := ProposeTransfer(cross(cur), "T", "treasury/dev", "500")
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	PreviewProposal(cross(cur), id)
+	d := PreviewDigest(id)
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	Vote(cross(cur), id, d, true)
+	currentSigners().Set(bobAddr.String(), "1") // rotation outside the preview
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	uassert.AbortsContains(t, cur, "signer set changed since preview", func() {
+		Execute(cross(cur), id)
+	})
+}
+
+func TestRotationCannotRemoveEverySigner(cur realm, t *testing.T) {
+	resetState()
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	Init(cross(cur))
+	currentSigners().Set(bobAddr.String(), "1")
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	id := Propose(cross(cur), "Remove both", []Action{
+		{Kind: ActionRotateSigner, Key: aliceAddr.String(), Value: "0"},
+		{Kind: ActionRotateSigner, Key: bobAddr.String(), Value: "0"},
+	})
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	uassert.AbortsContains(t, cur, "cannot remove the last signer", func() {
+		PreviewProposal(cross(cur), id)
+	})
+}
+
+func TestLoweringTheLimitRefusesALaterPayout(cur realm, t *testing.T) {
+	resetState()
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	Init(cross(cur))
+
+	// 1. Approve a lower spending limit.
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	limitID := ProposeSetParam(cross(cur), "Lower the spending limit", "params/spend_limit", "1000")
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	PreviewProposal(cross(cur), limitID)
+	limitDigest := PreviewDigest(limitID)
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	Vote(cross(cur), limitID, limitDigest, true)
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	Execute(cross(cur), limitID)
+	if v, _ := currentParams().Get("params/spend_limit").(string); v != "1000" {
+		t.Fatalf("limit not lowered: %q", v)
+	}
+
+	// 2. A payout above the new limit is refused at preview time.
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	payID := ProposeTransfer(cross(cur), "Payout above the limit", "treasury/dev", "5000")
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	PreviewProposal(cross(cur), payID)
+	p, _ := currentProposals().Get(itoa(payID)).(Proposal)
+	if p.Refused != "amount exceeds the spending limit" {
+		t.Fatalf("expected a limit refusal, got %q", p.Refused)
+	}
+	if len(p.Diff) != 0 {
+		t.Errorf("a refused payout must not produce a diff, got %d entries", len(p.Diff))
+	}
+	payDigest := PreviewDigest(payID)
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	Vote(cross(cur), payID, payDigest, true)
+	testing.SetOriginCaller(aliceAddr)
+	testing.SetRealm(testing.NewUserRealm(aliceAddr))
+	Execute(cross(cur), payID)
+	p, _ = currentProposals().Get(itoa(payID)).(Proposal)
+	if p.Status != StatusRejected {
+		t.Errorf("refused payout should end rejected, got %v", p.Status)
+	}
+	if v, _ := currentTreasury().Get("treasury/main").(string); v != "100000" {
+		t.Errorf("refused payout must not move funds, treasury/main=%q", v)
+	}
 }
 
 func stringsContains(s, sub string) bool {
