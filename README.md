@@ -2,18 +2,18 @@
 
 **Preview a governance action before it touches live state.**
 
-TimeFork is a copy-on-write state-diff engine for Gno.land, shipped as a reusable package plus a live governance sandbox. A signer runs any sequence of treasury, parameter, or signer changes against a shadow fork, sees a GitHub-style red/green diff, and only then commits.
+TimeFork gives Gno.land the simulation primitive it is missing. A signer runs any sequence of treasury, parameter, or signer changes against a shadow fork, sees a GitHub-style red/green diff, and only then commits. Live state is never touched by the preview.
 
-- **Landing page:** https://timefork-site.vercel.app
+![The TimeFork governance sandbox on Gno.land](docs/screenshots/sandbox.png)
+
 - **Live realm (Onyx testnet):** https://gnoweb.onyx.testnets.gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v7
-- **Live package:** `gno.land/p/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/statediff/v3`
-- **Tests:** 51 passing (`gno test ./...`)
+- **Landing page:** https://timefork-site.vercel.app
+- **Demo film (1:41):** https://shotstack-studio.vercel.app/final/TimeFork-Demo.mp4
 - **On-chain walkthrough:** [`DEMO.md`](DEMO.md) — six live proposals and their transactions
-- **Concept film (1:41, v6):** https://shotstack-studio.vercel.app/final/TimeFork-Demo.mp4 — the v7 guarantees are shown on the live proposal pages above
 
 ## The problem
 
-On Gno.land, governance actions execute directly against live state. A signer cannot see the exact state diff before committing, and a malicious "drain the treasury" action looks like any other call. Ethereum has simulation tooling; Gno realms have no equivalent preview primitive.
+On Gno.land, governance actions execute directly against live state. A signer cannot see the exact state changes before committing, and a malicious "drain the treasury" action looks like any other call. Ethereum has simulation tooling; Gno realms have no equivalent preview primitive.
 
 ## The primitive — `p/statediff`
 
@@ -40,9 +40,11 @@ A governance sandbox with treasury keys, parameters, and signers:
 - `Execute` — requires the quorum to approve the exact preview, refuses if the live signer set changed, rejects an under-quorum proposal after its deadline, and re-runs the diff before committing so stale previews cannot be reused. A policy refusal (for example a payout above the spending limit) is recorded and cannot execute.
 - `Render` — index and per-proposal diff pages, with digest, eligible signer count, quorum, deadline and refusals, all sanitized markdown
 
+![Proposal 4: an executed payout, with the preview digest and the exact state diff](docs/screenshots/proposal-4.png)
+
 Safety guards: one-shot deployer-only `Init`, caller identity via `cur.Previous().IsUserCall()` (a `tx.origin`-style phishing fix), last-signer guard on rotation, proposal cap, digits-only treasury amounts with overflow checks, scoped `treasury/` keys, preview-digest-bound votes, eligible signer snapshots, quorum plus deadline, and stale-preview protection.
 
-## Live proof (Onyx v7)
+## Live proof
 
 Three independent signer keys, six proposals, all on chain:
 
@@ -60,8 +62,7 @@ three signers. Proposal 5 is visible as `REFUSED — amount exceeds the spending
 limit` and ended `REJECTED`; proposal 6 ran a second preview after the treasury
 changed, so the first vote no longer matched the digest and had to be recast.
 
-
-## Quick start
+## Run it locally
 
 ```sh
 # 51 tests across both packages
@@ -71,18 +72,14 @@ gno test ./...
 gnodev local p/statediff r/timefork
 ```
 
-## Deployment
-
-The live deployment lives under the deploy key's personal namespace (`g1gjt…sn5w`); Gno's top-level namespaces are GovDAO-gated. The repository source imports `gno.land/p/nsevejk0/statediff` for local development; at deploy time the import and gnomod path are rewritten to the PA namespace (`statediff/v3`). Public packages and realms are immutable on Gno, so each fixed version is deployed under a new `vN` path (v1…v7).
-
-See [`DEMO.md`](DEMO.md) for a two-minute walkthrough.
-
 ## Repository layout
 
 ```text
-p/statediff/   reusable CoW overlay + diff package (16 tests)
-r/timefork/    governance sandbox realm (35 tests)
-gnowork.toml   deploy key and Onyx RPC configuration
+p/statediff/       reusable CoW overlay + diff package (16 tests)
+r/timefork/        governance sandbox realm (35 tests)
+docs/screenshots/  live realm captures used above
+DEMO.md            on-chain walkthrough with transaction links
+gnowork.toml       local node and deployment configuration
 ```
 
 ## License

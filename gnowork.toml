@@ -1,10 +1,10 @@
-# TimeFork — Gnome Tavern Hackathon (Gno.land)
+# TimeFork — Gno.land governance sandbox
 #
 # Local source paths:
 #   package: gno.land/p/nsevejk0/statediff
 #   realm:   gno.land/r/nsevejk0/timefork
 #
-# Live Onyx deployment (PA namespace; deploy rewrites the imports):
+# Live deployment (Onyx):
 #   package: gno.land/p/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/statediff/v3
 #   realm:   gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v7
 #
