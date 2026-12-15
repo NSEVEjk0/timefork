@@ -9,7 +9,7 @@ TimeFork gives Gno.land the simulation primitive it is missing. A signer runs an
 - **Live realm (Onyx testnet):** https://gnoweb.onyx.testnets.gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v7
 - **Landing page:** https://timefork-site.vercel.app
 - **Demo film (1:41):** https://shotstack-studio.vercel.app/final/TimeFork-Demo.mp4
-- **On-chain walkthrough:** [`DEMO.md`](DEMO.md) — six live proposals and their transactions
+- **On-chain walkthrough:** [`docs/walkthrough.md`](docs/walkthrough.md) — six live proposals and their transactions
 
 ## The problem
 
@@ -75,11 +75,12 @@ gnodev local p/statediff r/timefork
 ## Repository layout
 
 ```text
-p/statediff/       reusable CoW overlay + diff package (16 tests)
-r/timefork/        governance sandbox realm (35 tests)
-docs/screenshots/  live realm captures used above
-DEMO.md            on-chain walkthrough with transaction links
-gnowork.toml       local node and deployment configuration
+p/statediff/         reusable CoW overlay + diff package (16 tests)
+r/timefork/          governance sandbox realm (35 tests)
+docs/screenshots/    live realm captures used above
+docs/walkthrough.md  on-chain walkthrough with transaction links
+docs/evidence/       rendered proposal pages and transaction table
+gnowork.toml         local node and deployment configuration
 ```
 
 ## License
