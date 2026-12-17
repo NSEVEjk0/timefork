@@ -1,6 +1,8 @@
 # TimeFork — on-chain walkthrough (v7, Onyx)
 
-**Realm:** https://gnoweb.onyx.testnets.gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v7
+**Mainnet deployment link:** https://gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v7
+**Mainnet realm and package path:** `gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v7`
+**Onyx testnet realm:** https://gnoweb.onyx.testnets.gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v7
 
 The sandbox is a real realm with three independent signer keys. Every state
 change below is an on-chain transaction; the proposal pages show the digest,

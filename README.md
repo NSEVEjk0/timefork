@@ -6,6 +6,8 @@ TimeFork gives Gno.land the simulation primitive it is missing. A signer runs an
 
 ![The TimeFork governance sandbox on Gno.land](docs/screenshots/sandbox.png)
 
+- **Mainnet deployment link:** https://gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v7
+- **Mainnet realm and package path:** `gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v7`
 - **Live realm (Onyx testnet):** https://gnoweb.onyx.testnets.gno.land/r/g1gjt893waecpsx3x75rc5h86r0sug6hgdcasn5w/timefork/v7
 - **Landing page:** https://timefork-site.vercel.app
 - **Demo film (1:41):** https://shotstack-studio.vercel.app/final/TimeFork-Demo.mp4
